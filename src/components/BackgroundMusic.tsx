@@ -207,8 +207,10 @@ export function BackgroundMusic() {
     };
   }, []);
 
-  // Unlock autoplay on the first user interaction anywhere on the page
+  // Unlock autoplay on the first user interaction anywhere on the page (capture phase)
   useEffect(() => {
+    const events = ['pointerdown', 'touchstart', 'click', 'keydown', 'scroll'] as const;
+
     const handleFirstGesture = (event: Event) => {
       if (isPlayingRef.current || userPausedRef.current || hasError) return;
 
@@ -220,16 +222,14 @@ export function BackgroundMusic() {
       attemptPlay();
     };
 
-    window.addEventListener('pointerdown', handleFirstGesture, {passive: true});
-    window.addEventListener('touchstart', handleFirstGesture, {passive: true});
-    window.addEventListener('click', handleFirstGesture, {passive: true});
-    window.addEventListener('keydown', handleFirstGesture, {passive: true});
+    events.forEach((evt) => {
+      window.addEventListener(evt, handleFirstGesture, {capture: true, passive: true});
+    });
 
     return () => {
-      window.removeEventListener('pointerdown', handleFirstGesture);
-      window.removeEventListener('touchstart', handleFirstGesture);
-      window.removeEventListener('click', handleFirstGesture);
-      window.removeEventListener('keydown', handleFirstGesture);
+      events.forEach((evt) => {
+        window.removeEventListener(evt, handleFirstGesture, true);
+      });
     };
   }, [attemptPlay, hasError]);
 
@@ -264,11 +264,11 @@ export function BackgroundMusic() {
 
   return (
     <div className="flex items-center shrink-0" data-music-control>
-      {/* Kept tiny & off-screen rather than display:none so mobile browsers allow playback */}
+      {/* Kept in-viewport with minimal opacity so mobile browsers don't suspend playback */}
       <div
         ref={containerRef}
         aria-hidden="true"
-        className="fixed -left-[9999px] top-0 w-[200px] h-[200px] opacity-0 pointer-events-none overflow-hidden"
+        className="fixed bottom-0 right-0 w-[200px] h-[200px] opacity-[0.001] pointer-events-none overflow-hidden -z-10"
       />
 
       {hasError ? (
