@@ -1,0 +1,6 @@
+{
+  "name": "For Janjan",
+  "description": "A quiet appreciation note and keepsake photo for bebe Janjan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
